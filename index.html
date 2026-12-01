@@ -673,10 +673,31 @@
     }
 
     footer {
-      padding: 20px;
+      padding: 22px 5vw 26px;
       text-align: center;
       color: var(--muted);
-      font-size: .82rem;
+      border-top: 2px solid var(--ink);
+    }
+
+    footer .footer-org {
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    footer .motto {
+      margin-top: 8px;
+      font-size: clamp(.95rem, 3.8vw, 1.1rem);
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+
+    footer .motto span { white-space: nowrap; }
+    footer .motto b {
+      font-weight: 900;
+      background: linear-gradient(transparent 62%, var(--yellow) 62%);
     }
 
     @media (max-width: 850px) {
@@ -755,6 +776,71 @@
       body {
         background: white;
       }
+    }
+    /* Tap affordances for touch users (subtle) */
+    .system-card, .role-item, .match-card {
+      -webkit-tap-highlight-color: rgba(0,0,0,.08);
+      touch-action: manipulation;
+      user-select: none;
+      position: relative;
+    }
+
+    .tap-hint {
+      margin: 18px 0 2px;
+      font-size: .8rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: .02em;
+    }
+
+    .system-card::after,
+    .match-card::after {
+      display: block;
+      margin-top: 12px;
+      font-size: .78rem;
+      font-weight: 800;
+      opacity: .6;
+    }
+
+    .system-card::after { content: "Tap to open \2192"; }
+    .match-card::after { content: "Tap to select"; }
+    .match-card.selected::after { content: "Selected \2713"; }
+
+    .role-item::after {
+      content: "+";
+      flex-shrink: 0;
+      margin-left: auto;
+      align-self: flex-start;
+      font-size: 1.2rem;
+      font-weight: 700;
+      line-height: 1;
+      opacity: .45;
+    }
+
+    .role-item.open::after { content: "\2212"; }
+
+    .system-card:active,
+    .role-item:active,
+    .match-card:active {
+      transform: scale(.98);
+    }
+
+    @media (hover: none) {
+      .system-card:hover,
+      .role-item:hover,
+      .match-card:hover {
+        transform: none;
+        filter: none;
+      }
+      .role-item:hover { background: rgba(255,255,255,.72); }
+      .role-item.open:hover { background: var(--white); }
+    }
+
+    @media print {
+      .tap-hint,
+      .system-card::after,
+      .match-card::after,
+      .role-item::after { display: none !important; }
     }
   </style>
 </head>
@@ -1370,22 +1456,22 @@
       </h2>
 
       <div class="final-action">
-        <h3>The 20-minute chapter challenge</h3>
+        <h3>The 20-minute challenge for your advocacy</h3>
 
         <ol>
-          <li>Choose one thematic advocacy that interests you.</li>
-          <li>Write one sentence describing the work you want to support.</li>
-          <li>Ask a Laak Chapter officer or advocacy lead where a newbie can help.</li>
-          <li>Take one small assigned task and complete it properly.</li>
-          <li>Report back what you learned and what support you need next.</li>
+          <li>Name the advocacy you are part of and one current activity it is working on.</li>
+          <li>Write one sentence on how you can contribute to that activity this week.</li>
+          <li>Ask your advocacy lead what support is needed and which task you can take.</li>
+          <li>Complete that one task properly and on time.</li>
+          <li>Report back to your lead: what you did, what you learned, and what you need next.</li>
         </ol>
 
         <button class="green" id="commitButton">I’m taking the first step →</button>
         <div class="reflection" id="commitMessage">
-          <h3>That is how membership becomes contribution.</h3>
+          <h3>That is how your advocacy moves forward.</h3>
           <p>
-            Start small, stay accountable, and keep connecting your work to the
-            wider peacebuilding mission.
+            Start small, stay accountable, and keep connecting your advocacy to the
+            other three and to the wider peacebuilding mission.
           </p>
         </div>
       </div>
@@ -1407,7 +1493,12 @@
  
 
   <footer>
-    Youth for Peace Movement – Laak Chapter · Peace we LIVE, Peace we LOVE, Peace we ADVOCATE.
+    <div class="footer-org">Youth for Peace Movement – Laak Chapter</div>
+    <div class="motto">
+      <span>Peace we <b>LIVE</b>,</span>
+      <span>Peace we <b>LOVE</b>,</span>
+      <span>Peace we <b>ADVOCATE</b>.</span>
+    </div>
   </footer>
 
   <script>
@@ -1448,7 +1539,8 @@
     document.getElementById("startButton").addEventListener("click", nextScreen);
     backButton.addEventListener("click", previousScreen);
     nextButton.addEventListener("click", nextScreen);
-    document.getElementById("printButton").addEventListener("click", () => window.print());
+    const printButton = document.getElementById("printButton");
+    if (printButton) printButton.addEventListener("click", () => window.print());
 
     document.addEventListener("keydown", event => {
       if (event.target.matches("textarea, input, button")) return;
@@ -1524,6 +1616,7 @@
       }
 
       reflection.classList.add("show");
+      reflection.scrollIntoView({ behavior: "smooth", block: "center" });
     });
 
     // Advocacy matching
@@ -1577,6 +1670,7 @@
           <p>For example: a peace symposium, youth camp, community service activity, or chapter orientation.</p>
         `;
         feedback.classList.add("show");
+        feedback.scrollIntoView({ behavior: "smooth", block: "center" });
         return;
       }
 
@@ -1591,12 +1685,42 @@
       `;
 
       feedback.classList.add("show");
+      feedback.scrollIntoView({ behavior: "smooth", block: "center" });
     });
 
     // Commitment action
     document.getElementById("commitButton").addEventListener("click", () => {
       document.getElementById("commitMessage").classList.add("show");
-      localStorage.setItem("yfpLaakModuleComplete", "true");
+      try { localStorage.setItem("yfpLaakModuleComplete", "true"); } catch (e) {}
+    });
+
+    // Tap hints and keyboard access for clickable cards
+    function addHint(beforeEl, text) {
+      const hint = document.createElement("div");
+      hint.className = "tap-hint";
+      hint.textContent = text;
+      beforeEl.parentNode.insertBefore(hint, beforeEl);
+    }
+
+    const systemGrid = document.querySelector(".system");
+    if (systemGrid) addHint(systemGrid, "Tap a card to open that advocacy");
+
+    document.querySelectorAll(".role-list").forEach(list => {
+      addHint(list, "Tap each item to see more");
+    });
+
+    const matchGrid = document.querySelector(".matching");
+    if (matchGrid) addHint(matchGrid, "Tap a card to see where to start");
+
+    document.querySelectorAll(".system-card, .role-item, .match-card").forEach(el => {
+      el.setAttribute("role", "button");
+      el.setAttribute("tabindex", "0");
+      el.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          el.click();
+        }
+      });
     });
 
     showScreen(0);
